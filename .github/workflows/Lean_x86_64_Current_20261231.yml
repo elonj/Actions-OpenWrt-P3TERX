@@ -29,6 +29,9 @@
 #     20. Add code to free space per "https://github.com/rrtft/ActionsBuildOpenWRT/blob/main/.github/workflows/build-x86_64_ipv4.yml". (2024.07.28)
 #     21. Commented "luci-app-nlbwmon/luasrc/view/nlbw/display.htm". (2024.11.03)
 #     22. Update apt install to match Lean, change "ubuntu-latest" to "ubuntu-22.04". (2025.02.06)
+#     23. Update adguard home to https://github.com/kenzok78/luci-app-adguardhome.git (2026.12.31)
+#     24. Add theme https://github.com/52Lxcloud/luci-theme-lxinwrt (2026.12.31)
+#     25. Change actions/checkout@v4 to actions/checkout@v7, Change actions/upload-artifact@v4 to actions/upload-artifact@v7 
 
 name: Build Openwrt Lean x86_64
 
@@ -60,7 +63,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: github.event.repository.owner.id == github.event.sender.id
 
     steps:
@@ -132,7 +135,7 @@ jobs:
         sudo chown $USER:$GROUPS /workdir
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Clone source code
       working-directory: /workdir
@@ -178,7 +181,9 @@ jobs:
         echo "======================="
         df -h
         echo "======================="
-        git clone --depth=1 https://github.com/rufengsuixing/luci-app-adguardhome.git openwrt/package/lean/luci-app-adguardhome
+        # git clone --depth=1 https://github.com/rufengsuixing/luci-app-adguardhome.git openwrt/package/lean/luci-app-adguardhome
+        git clone --depth=1 https://github.com/kenzok78/luci-app-adguardhome.git openwrt/package/lean/luci-app-adguardhome
+        git clone --depth=1 -b dist https://github.com/52Lxcloud/luci-theme-lxinwrt.git package/luci-theme-lxinwrt
         echo "======================="
         echo "Space usage:"
         echo "======================="
@@ -262,7 +267,7 @@ jobs:
         find openwrt/bin/targets/ -name "*efi*img*" -delete
 
     - name: Upload bin directory
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
         name: OpenWrt_x86_64_VM_${{ env.FILE_DATE }}
@@ -278,7 +283,7 @@ jobs:
         echo "status=success" >> $GITHUB_OUTPUT
         
     - name: Upload firmware directory
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: steps.organize.outputs.status == 'success' && !cancelled()
       with:
         name: OpenWrt_x86_64_firmware_VM_${{ env.FILE_DATE }}
